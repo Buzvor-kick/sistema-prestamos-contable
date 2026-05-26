@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cierre de Caja - Sistema de Préstamos</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-link">PRÉSTAMOS</a>
+            <a href="ahorros.html" class="nav-link">AHORROS</a>
+            <a href="cierre.html" class="nav-link active">CIERRE DE CAJA</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-cash-register"></i> Cierre de Caja: <span id="fechaHoy"></span></h1>
+        </header>
+
+        <div class="form-grid" style="margin-bottom: 25px;">
+            <div class="card" onclick="abrirDetalle('COBRO')" style="text-align: center; border-top: 4px solid #10b981; cursor: pointer;">
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 5px;">Cobrado Hoy</p>
+                <h2 id="totalCobrado" style="color: #10b981; font-size: 1.8rem;">S/ 0.00</h2>
+                <small id="clientesPagaron">0 clientes pagaron</small>
+            </div>
+            <div class="card" onclick="abrirDetalle('DESEMBOLSO')" style="text-align: center; border-top: 4px solid #3b82f6; cursor: pointer;">
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 5px;">Desembolsado Hoy</p>
+                <h2 id="totalDesembolsado" style="color: #3b82f6; font-size: 1.8rem;">S/ 0.00</h2>
+                <small id="nuevosPrestamos">0 nuevos préstamos</small>
+            </div>
+            <div class="card" style="text-align: center; border-top: 4px solid #f59e0b;">
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 5px;">Balance Neto</p>
+                <h2 id="balanceNeto" style="color: #f59e0b; font-size: 1.8rem;">S/ 0.00</h2>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 20px; background: #fef2f2; border: 1px solid #fee2e2;">
+            <h3><i class="fas fa-minus-circle" style="color: #dc2626;"></i> Registrar Gasto del Día</h3>
+            <form onsubmit="guardarGasto(event)" style="display: flex; gap: 10px; margin-top: 10px;">
+                <input type="text" id="motivoGasto" placeholder="Motivo (ej: Pasajes, Comida, etc.)" style="padding: 8px; flex: 2; border: 1px solid #ddd; border-radius: 4px;" required>
+                <input type="number" step="0.01" id="montoGasto" placeholder="S/ 0.00" style="padding: 8px; flex: 1; border: 1px solid #ddd; border-radius: 4px;" required>
+                <button type="submit" style="background: #dc2626; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer;">
+                    <i class="fas fa-plus"></i> Guardar
+                </button>
+            </form>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="table-card">
+                <h3><i class="fas fa-hand-holding-usd"></i> Desembolsos</h3>
+                <table style="width: 100%; margin-top: 10px; text-align: left; border-collapse: collapse;">
+                    <thead><tr style="border-bottom: 2px solid #eee;"><th style="padding-bottom: 5px;">Cliente</th><th style="padding-bottom: 5px;">Monto</th></tr></thead>
+                    <tbody id="tablaDesembolsos"></tbody>
+                </table>
+            </div>
+            <div class="table-card">
+                <h3><i class="fas fa-file-invoice-dollar"></i> Gastos Registrados</h3>
+                <table style="width: 100%; margin-top: 10px; text-align: left; border-collapse: collapse;">
+                    <thead><tr style="border-bottom: 2px solid #eee;"><th style="padding-bottom: 5px;">Motivo</th><th style="padding-bottom: 5px;">Monto</th></tr></thead>
+                    <tbody id="tablaGastos"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: 20px; padding: 20px; background: #fffbeb; border: 1px solid #fcd34d;">
+            <h3><i class="fas fa-calculator"></i> Resumen Matemático de Caja</h3>
+            <div style="font-size: 1.1rem; color: #444; margin-top: 10px;">
+                <p style="margin: 5px 0;">(+) Cobros del día: <span id="resumenCobros" style="float:right; font-weight:bold;">S/ 0.00</span></p>
+                <p style="margin: 5px 0;">(-) Desembolsos: <span id="resumenDesembolsos" style="float:right; font-weight:bold;">S/ 0.00</span></p>
+                <p style="margin: 5px 0;">(-) Gastos personales: <span id="resumenGastos" style="float:right; font-weight:bold;">S/ 0.00</span></p>
+                <hr style="border: 0; border-top: 1px solid #ccc; margin: 15px 0;">
+                <p style="font-weight: bold; font-size: 1.3rem; margin: 0;">Efectivo en Caja: <span id="resumenFinal" style="color: #059669; float:right;">S/ 0.00</span></p>
+            </div>
+        </div>
+
+        <button onclick="realizarCierre()" class="btn-main" style="margin-top: 25px; background: #991b1b; width: 100%;">
+            <i class="fas fa-print"></i> Realizar Cierre y Generar Reporte PDF
+        </button>
+    </div>
+
+    <div id="modalDetalleCierre" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+        <div style="background:white; width: 90%; max-width: 500px; margin: 100px auto; padding: 20px; border-radius: 8px; position:relative;">
+            <span onclick="cerrarModalCierre()" style="position:absolute; right:15px; top:10px; cursor:pointer; font-size: 24px; font-weight:bold; color:#999;">&times;</span>
+            <h3 id="tituloModal" style="margin-top: 0; color: #1e293b; border-bottom: 1px solid #eee; padding-bottom: 10px;">Detalle</h3>
+            <div id="contenidoModal" style="max-height: 300px; overflow-y: auto; margin-top: 10px;"></div>
+            <button onclick="cerrarModalCierre()" style="margin-top:20px; width:100%; padding:10px; background:#64748b; color:white; border:none; border-radius:4px; cursor:pointer; font-weight:bold;">Cerrar</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="cierre.js"></script>
+</body>
+</html>
